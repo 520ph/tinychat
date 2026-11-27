@@ -176,7 +176,7 @@
 
         /* 气泡 */
         .bubble {
-            padding: 12px 18px;
+            padding: 12px 38px 12px 18px;
             border-radius: 12px;
             font-size: 16px;
             line-height: 1.5;
@@ -185,6 +185,38 @@
             overflow-wrap: break-word;
             white-space: pre-wrap;
             position: relative;
+        }
+
+        .copy-message-btn {
+            position: absolute;
+            top: 7px;
+            right: 7px;
+            width: 24px;
+            height: 24px;
+            padding: 4px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: currentColor;
+            opacity: 0.55;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .copy-message-btn:hover,
+        .copy-message-btn:focus-visible {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.08);
+            outline: none;
+        }
+
+        .copy-message-btn svg {
+            width: 16px;
+            height: 16px;
+            pointer-events: none;
         }
 
         .other .bubble {
@@ -617,12 +649,21 @@
                 <div class="avatar" style="background: ${avatarBg}; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 11px;">${id}</div>
                 <div class="msg-content-wrapper">
                     <span class="nickname">${type === 'me' ? '我' : name}</span>
-                    <div class="bubble">${content}</div>
+                    <div class="bubble">
+                        ${content}
+                        <button class="copy-message-btn" type="button" title="复制消息" aria-label="复制消息">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
                 const $container = $('#msgContainer');
                 $container.append(msgHtml);
+                $container.children('.msg-item').last().find('.copy-message-btn').data('copyText', text || '');
 
                 // 限制消息数量，超过 300 条删除旧的
                 const $msgs = $container.children('.msg-item');
@@ -644,8 +685,60 @@
                 $('#msgContainer').scrollTop($('#msgContainer')[0].scrollHeight);
             }
 
+            // 复制消息内容。文本消息复制文字，纯图片消息尝试复制图片本身。
+            async function copyMessage($button) {
+                const text = $button.data('copyText') || '';
+                try {
+                    if (text) {
+                        await copyText(text);
+                    } else {
+                        const image = $button.closest('.bubble').find('img.chat-image')[0];
+                        if (!image || !navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
+                            throw new Error('当前浏览器不支持复制图片');
+                        }
+                        const blob = await fetch(image.src).then(response => response.blob());
+                        await navigator.clipboard.write([
+                            new ClipboardItem({ [blob.type || 'image/png']: blob })
+                        ]);
+                    }
+                    const originalTitle = $button.attr('title');
+                    $button.attr({ title: '已复制', 'aria-label': '已复制' }).find('svg').html('<path d="m5 12 4 4L19 6"></path>');
+                    setTimeout(() => {
+                        $button.attr({ title: originalTitle, 'aria-label': originalTitle }).find('svg').html('<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>');
+                    }, 1200);
+                } catch (error) {
+                    console.warn('复制消息失败:', error);
+                    $button.attr('title', error.message || '复制失败');
+                    setTimeout(() => $button.attr('title', '复制消息'), 1500);
+                }
+            }
+
+            async function copyText(text) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return;
+                }
+
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    if (!document.execCommand('copy')) {
+                        throw new Error('当前浏览器不支持复制文字');
+                    }
+                } finally {
+                    textarea.remove();
+                }
+            }
+
             // 绑定事件
             $('#btnSend').on('click', sendMessage);
+            $('#msgContainer').on('click', '.copy-message-btn', function () {
+                copyMessage($(this));
+            });
             $('#btnImage').on('click', () => $('#imageInput').click());
             $('#imageInput').on('change', (e) => handleImage(e.target.files[0]));
             $(document).on('click', '.image-preview-close', () => {
