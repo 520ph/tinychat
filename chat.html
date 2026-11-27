@@ -7,12 +7,17 @@
     <title>匿名信道 | Anonymous Channel</title>
     <style>
         :root {
+            color-scheme: light;
             --bg-body: #f0f2f5;
             --bg-card: #ffffff;
+            --bg-muted: #f3f4f6;
+            --bg-input: #f9fafb;
             --primary: #4f46e5;
             --primary-dark: #4338ca;
             --text-main: #1f2937;
             --text-sub: #6b7280;
+            --text-muted: #9ca3af;
+            --text-system: #d1d5db;
             --bubble-me: #4f46e5;
             --text-me: #ffffff;
             --bubble-other: #f3f4f6;
@@ -61,7 +66,7 @@
         .navbar {
             height: 64px;
             padding: 0 30px;
-            background: rgba(255, 255, 255, 0.95);
+            background: var(--bg-card);
             border-bottom: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
@@ -97,7 +102,7 @@
             font-size: 14px;
             font-weight: 500;
             color: var(--text-sub);
-            background: #f9fafb;
+            background: var(--bg-input);
             padding: 6px 14px;
             border-radius: 20px;
             display: flex;
@@ -113,7 +118,7 @@
             display: flex;
             flex-direction: column;
             gap: 20px;
-            background: #fff;
+            background: var(--bg-card);
             min-height: 0;
         }
 
@@ -152,7 +157,7 @@
             width: 44px;
             height: 44px;
             border-radius: 10px;
-            background: #f3f4f6;
+            background: var(--bg-muted);
             flex-shrink: 0;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
         }
@@ -175,7 +180,7 @@
 
         .nickname {
             font-size: 12px;
-            color: #9ca3af;
+            color: var(--text-muted);
             margin: 0 2px;
         }
 
@@ -241,7 +246,7 @@
         /* 底部输入区 */
         .input-toolbar {
             padding: 16px 20px;
-            background: #fff;
+            background: var(--bg-card);
             border-top: 1px solid var(--border-color);
             display: flex;
             gap: 10px;
@@ -252,7 +257,7 @@
 
         .input-field {
             flex: 1;
-            background: #f9fafb;
+            background: var(--bg-input);
             border: 2px solid var(--border-color);
             border-radius: 10px;
             padding: 12px 14px;
@@ -270,7 +275,7 @@
 
         .input-field:focus {
             border-color: var(--primary);
-            background: #fff;
+            background: var(--bg-card);
         }
 
         .btn-send {
@@ -297,7 +302,7 @@
             height: 50px;
             min-width: 42px;
             width: 42px;
-            background: #f3f4f6;
+            background: var(--bg-muted);
             border: none;
             border-radius: 10px;
             font-size: 18px;
@@ -310,7 +315,7 @@
         }
 
         .btn-image:hover {
-            background: #e5e7eb;
+            background: var(--border-color);
         }
 
         /* 图片消息样式（缩略图，点击放大） */
@@ -458,6 +463,47 @@
             display: flex;
         }
 
+        .system-message {
+            text-align: center;
+            color: var(--text-system);
+            font-size: 13px;
+            margin: 10px 0;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                color-scheme: dark;
+                --bg-body: #0b1120;
+                --bg-card: #111827;
+                --bg-muted: #1f2937;
+                --bg-input: #1f2937;
+                --primary: #6366f1;
+                --primary-dark: #818cf8;
+                --text-main: #f3f4f6;
+                --text-sub: #cbd5e1;
+                --text-muted: #94a3b8;
+                --text-system: #64748b;
+                --bubble-me: #4f46e5;
+                --text-me: #ffffff;
+                --bubble-other: #1f2937;
+                --text-other: #f3f4f6;
+                --border-color: #374151;
+            }
+
+            .navbar {
+                background: rgba(17, 24, 39, 0.96);
+            }
+
+            .copy-message-btn:hover,
+            .copy-message-btn:focus-visible {
+                background: rgba(255, 255, 255, 0.12);
+            }
+
+            .input-field::placeholder {
+                color: #94a3b8;
+            }
+        }
+
         #modalImage {
             max-width: 95%;
             max-height: 95%;
@@ -486,7 +532,7 @@
         </header>
 
         <main class="chat-scroll-area" id="msgContainer">
-            <div style="text-align: center; color: #d1d5db; font-size: 13px; margin: 10px 0;">
+            <div class="system-message">
                 身份已随机化 · 通道建立 · 刷新页面自动清空记录
             </div>
         </main>
@@ -738,8 +784,8 @@
 
             // 追加系统消息
             function appendSystemMessage(text) {
-                const msgHtml = `
-            <div style="text-align: center; color: #9ca3af; font-size: 13px; margin: 10px 0;">
+            const msgHtml = `
+            <div class="system-message">
                 ${$('<div>').text(text).html()}
             </div>
         `;
