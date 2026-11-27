@@ -12,12 +12,15 @@
             --bg-card: #ffffff;
             --bg-muted: #f3f4f6;
             --bg-input: #f9fafb;
+            --bg-navbar: rgba(255, 255, 255, 0.95);
             --primary: #4f46e5;
             --primary-dark: #4338ca;
             --text-main: #1f2937;
             --text-sub: #6b7280;
             --text-muted: #9ca3af;
             --text-system: #d1d5db;
+            --input-placeholder: #9ca3af;
+            --copy-hover-bg: rgba(0, 0, 0, 0.08);
             --bubble-me: #4f46e5;
             --text-me: #ffffff;
             --bubble-other: #f3f4f6;
@@ -66,7 +69,7 @@
         .navbar {
             height: 64px;
             padding: 0 30px;
-            background: var(--bg-card);
+            background: var(--bg-navbar);
             border-bottom: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
@@ -108,6 +111,40 @@
             display: flex;
             align-items: center;
             gap: 6px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-toggle {
+            width: 36px;
+            height: 36px;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            background: var(--bg-input);
+            color: var(--text-sub);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .theme-toggle:hover,
+        .theme-toggle:focus-visible {
+            color: var(--text-main);
+            background: var(--border-color);
+            outline: none;
+        }
+
+        .theme-toggle svg {
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
         }
 
         /* 消息滚动区 */
@@ -220,7 +257,7 @@
         .copy-message-btn:hover,
         .copy-message-btn:focus-visible {
             opacity: 1;
-            background: rgba(0, 0, 0, 0.08);
+            background: var(--copy-hover-bg);
             outline: none;
         }
 
@@ -470,6 +507,10 @@
             margin: 10px 0;
         }
 
+        .input-field::placeholder {
+            color: var(--input-placeholder);
+        }
+
         @media (prefers-color-scheme: dark) {
             :root {
                 color-scheme: dark;
@@ -477,12 +518,15 @@
                 --bg-card: #111827;
                 --bg-muted: #1f2937;
                 --bg-input: #1f2937;
+                --bg-navbar: rgba(17, 24, 39, 0.96);
                 --primary: #6366f1;
                 --primary-dark: #818cf8;
                 --text-main: #f3f4f6;
                 --text-sub: #cbd5e1;
                 --text-muted: #94a3b8;
                 --text-system: #64748b;
+                --input-placeholder: #94a3b8;
+                --copy-hover-bg: rgba(255, 255, 255, 0.12);
                 --bubble-me: #4f46e5;
                 --text-me: #ffffff;
                 --bubble-other: #1f2937;
@@ -490,18 +534,51 @@
                 --border-color: #374151;
             }
 
-            .navbar {
-                background: rgba(17, 24, 39, 0.96);
-            }
+        }
 
-            .copy-message-btn:hover,
-            .copy-message-btn:focus-visible {
-                background: rgba(255, 255, 255, 0.12);
-            }
+        /* 手动主题设置优先于系统主题 */
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --bg-body: #f0f2f5;
+            --bg-card: #ffffff;
+            --bg-muted: #f3f4f6;
+            --bg-input: #f9fafb;
+            --bg-navbar: rgba(255, 255, 255, 0.95);
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --text-main: #1f2937;
+            --text-sub: #6b7280;
+            --text-muted: #9ca3af;
+            --text-system: #d1d5db;
+            --input-placeholder: #9ca3af;
+            --copy-hover-bg: rgba(0, 0, 0, 0.08);
+            --bubble-me: #4f46e5;
+            --text-me: #ffffff;
+            --bubble-other: #f3f4f6;
+            --text-other: #1f2937;
+            --border-color: #e5e7eb;
+        }
 
-            .input-field::placeholder {
-                color: #94a3b8;
-            }
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --bg-body: #0b1120;
+            --bg-card: #111827;
+            --bg-muted: #1f2937;
+            --bg-input: #1f2937;
+            --bg-navbar: rgba(17, 24, 39, 0.96);
+            --primary: #6366f1;
+            --primary-dark: #818cf8;
+            --text-main: #f3f4f6;
+            --text-sub: #cbd5e1;
+            --text-muted: #94a3b8;
+            --text-system: #64748b;
+            --input-placeholder: #94a3b8;
+            --copy-hover-bg: rgba(255, 255, 255, 0.12);
+            --bubble-me: #4f46e5;
+            --text-me: #ffffff;
+            --bubble-other: #1f2937;
+            --text-other: #f3f4f6;
+            --border-color: #374151;
         }
 
         #modalImage {
@@ -524,6 +601,7 @@
                 <div class="nav-title">Anonymous Hub</div>
             </div>
             <div class="nav-right">
+                <button class="theme-toggle" id="themeToggle" type="button" title="主题：跟随系统" aria-label="主题：跟随系统"></button>
                 <div class="online-pill">
                     <span>🟢</span>
                     <span id="onlineCount">1</span> 在线
@@ -563,6 +641,54 @@
             const root = protobuf.roots["default"];
             const ChatMessage = root.proto.ChatMessage;
             const MessageType = root.proto.MessageType;
+
+            const themeModes = ['system', 'light', 'dark'];
+            const themeIcons = {
+                system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg>',
+                light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path></svg>',
+                dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>'
+            };
+            const themeLabels = {
+                system: '跟随系统',
+                light: '浅色模式',
+                dark: '深色模式'
+            };
+
+            function readTheme() {
+                try {
+                    const savedTheme = localStorage.getItem('tinychat-theme');
+                    return themeModes.includes(savedTheme) ? savedTheme : 'system';
+                } catch (error) {
+                    return 'system';
+                }
+            }
+
+            function applyTheme(theme) {
+                if (theme === 'system') {
+                    document.documentElement.removeAttribute('data-theme');
+                } else {
+                    document.documentElement.dataset.theme = theme;
+                }
+                $('#themeToggle')
+                    .html(themeIcons[theme])
+                    .attr({
+                        title: `主题：${themeLabels[theme]}（点击切换）`,
+                        'aria-label': `主题：${themeLabels[theme]}（点击切换）`
+                    });
+            }
+
+            let currentTheme = readTheme();
+            applyTheme(currentTheme);
+            $('#themeToggle').on('click', () => {
+                const currentIndex = themeModes.indexOf(currentTheme);
+                currentTheme = themeModes[(currentIndex + 1) % themeModes.length];
+                try {
+                    localStorage.setItem('tinychat-theme', currentTheme);
+                } catch (error) {
+                    // 隐私模式下无法保存时仍然允许本次切换生效。
+                }
+                applyTheme(currentTheme);
+            });
 
             // 生成随机用户ID（数字）
             function generateUserId() {
